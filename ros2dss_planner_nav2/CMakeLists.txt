@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.16)
+project(ros2dss_planner_nav2)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-Wall -Wextra -Wpedantic)
+
+find_package(ament_cmake REQUIRED)
+find_package(nav2_msgs QUIET)
+if(NOT nav2_msgs_FOUND)
+  # The planner can be used without Nav2: the other packages of the workspace must still build
+  message(WARNING "nav2_msgs not found: the Nav2 performer is not built (sudo apt install ros-$ENV{ROS_DISTRO}-nav2-msgs)")
+  ament_package()
+  return()
+endif()
+find_package(geometry_msgs REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(ros2dss_planner REQUIRED)
+find_package(tf2_ros REQUIRED)
+
+add_executable(nav2_performer src/nav2_performer.cpp)
+target_link_libraries(nav2_performer ros2dss_planner::action_performer)
+ament_target_dependencies(nav2_performer geometry_msgs nav2_msgs rclcpp rclcpp_action tf2_ros)
+
+install(TARGETS nav2_performer DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/fake_navigation DESTINATION lib/${PROJECT_NAME})
+ament_package()

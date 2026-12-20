@@ -1,0 +1,41 @@
+# As system.yaml, the mobile robots being moved by Nav2 (package ros2dss_planner_nav2) and the other transitions simulated.
+# The poses [x, y, yaw] are those of the Gazebo world assembly_cell, to be adapted to your map.
+robots:
+  supplier:
+    model: supplier.pn
+    navigation:
+      poses: {store: [3.0, -1.6, 0.0], station_a: [-0.8, 0.0, 0.0], station_b: [0.8, 0.0, 3.14]}
+      transitions: {supplier_enter_a: station_a, supplier_enter_b: station_b, supplier_leave_a: store, supplier_leave_b: store}
+    transitions:
+      load: {duration: 2}
+      supplier_enter_a: {duration: 14}
+      supplier_enter_b: {duration: 9}
+      give_a: {duration: 2}
+      give_b: {duration: 2}
+      supplier_leave_a: {duration: 14}
+      supplier_leave_b: {duration: 10}
+  arm:
+    model: arm.pn
+    transitions: {give_a: {duration: 2}, give_b: {duration: 2}, assemble: {duration: 6}, take_a: {duration: 2}, take_b: {duration: 2}}
+  shipper:
+    model: shipper.pn
+    navigation:
+      poses: {depot: [-3.0, 1.6, 0.0], station_a: [-0.8, 0.0, 0.0], station_b: [0.8, 0.0, 3.14]}
+      transitions: {shipper_enter_a: station_a, shipper_enter_b: station_b, shipper_leave_a: depot, shipper_leave_b: depot}
+    transitions:
+      shipper_enter_a: {duration: 9}
+      shipper_enter_b: {duration: 14}
+      take_a: {duration: 2}
+      take_b: {duration: 2}
+      shipper_leave_a: {duration: 10}
+      shipper_leave_b: {duration: 14}
+      unload: {duration: 2}
+  station_a:
+    model: station_a.pn
+    transitions: {supplier_enter_a: {duration: 0}, supplier_leave_a: {duration: 0}, shipper_enter_a: {duration: 0}, shipper_leave_a: {duration: 0}}
+  station_b:
+    model: station_b.pn
+    transitions: {supplier_enter_b: {duration: 0}, supplier_leave_b: {duration: 0}, shipper_enter_b: {duration: 0}, shipper_leave_b: {duration: 0}}
+coordinator: # A blocked move fails after 12 + 2 * duration (s), by default 30 + 10 * duration: raise them for slower robots
+  step_timeout_margin: 12.0
+  step_timeout_factor: 2.0

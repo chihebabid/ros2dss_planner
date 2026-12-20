@@ -1,0 +1,27 @@
+# The place at side A of the arm, for one mobile robot at a time. A module without robot: its transitions are simulated
+Total : 5
+Module : 4
+Places
+    Marquage : 1;
+    free
+    Marquage : 0;
+    used_by_supplier, used_by_shipper
+End
+Transitions
+    supplier_enter_a, supplier_leave_a, shipper_enter_a, shipper_leave_a
+End
+Input
+    supplier_enter_a [ free ]
+    supplier_leave_a [ used_by_supplier ]
+    shipper_enter_a [ free ]
+    shipper_leave_a [ used_by_shipper ]
+End
+Output
+    supplier_enter_a [ used_by_supplier ]
+    supplier_leave_a [ free ]
+    shipper_enter_a [ used_by_shipper ]
+    shipper_leave_a [ free ]
+End
+Sync
+    supplier_enter_a, supplier_leave_a, shipper_enter_a, shipper_leave_a
+End

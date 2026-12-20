@@ -1,0 +1,10 @@
+# Guard 1 sees the archive and returns to the lobby: 8 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: guard_1
+    type: ltl
+    goal: "F archive"
+  - robot: guard_1
+    type: final
+    goal: "lobby"

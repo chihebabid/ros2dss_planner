@@ -1,0 +1,39 @@
+# Receives the parcel at an exchange point and brings it to the dock, where it is inspected
+Total : 3
+Module : 2
+Places
+    Marquage : 1;
+    at_dock, empty
+    Marquage : 0;
+    at_point_a, at_point_b, loaded, unloaded, delivered
+End
+Transitions
+    go_point_a, go_point_b, a_to_b, b_to_a, dock_from_a, dock_from_b, unload, handover_a, handover_b, inspect
+End
+Input
+    go_point_a [ at_dock ]
+    go_point_b [ at_dock ]
+    a_to_b [ at_point_a ]
+    b_to_a [ at_point_b ]
+    dock_from_a [ at_point_a ]
+    dock_from_b [ at_point_b ]
+    unload [ at_dock loaded ]
+    handover_a [ at_point_a empty ]
+    handover_b [ at_point_b empty ]
+    inspect [ at_dock unloaded ]
+End
+Output
+    go_point_a [ at_point_a ]
+    go_point_b [ at_point_b ]
+    a_to_b [ at_point_b ]
+    b_to_a [ at_point_a ]
+    dock_from_a [ at_dock ]
+    dock_from_b [ at_dock ]
+    unload [ at_dock empty unloaded ]
+    handover_a [ at_point_a loaded ]
+    handover_b [ at_point_b loaded ]
+    inspect [ at_dock delivered ]
+End
+Sync
+    handover_a, handover_b, inspect
+End

@@ -1,0 +1,33 @@
+# Mobile robot bringing the raw parts of the store to the arm, at one of its two stations
+Total : 5
+Module : 1
+Places
+    Marquage : 1;
+    at_store, empty
+    Marquage : 0;
+    at_a, at_b, loaded
+End
+Transitions
+    load, supplier_enter_a, supplier_enter_b, give_a, give_b, supplier_leave_a, supplier_leave_b
+End
+Input
+    load [ at_store empty ]
+    supplier_enter_a [ at_store ]
+    supplier_enter_b [ at_store ]
+    give_a [ at_a loaded ]
+    give_b [ at_b loaded ]
+    supplier_leave_a [ at_a ]
+    supplier_leave_b [ at_b ]
+End
+Output
+    load [ at_store loaded ]
+    supplier_enter_a [ at_a ]
+    supplier_enter_b [ at_b ]
+    give_a [ at_a empty ]
+    give_b [ at_b empty ]
+    supplier_leave_a [ at_store ]
+    supplier_leave_b [ at_store ]
+End
+Sync
+    supplier_enter_a, supplier_enter_b, give_a, give_b, supplier_leave_a, supplier_leave_b
+End

@@ -1,0 +1,31 @@
+# Two guards and the corridor they share (see system.yaml of the warehouse for the format)
+robots:
+  guard_1:
+    model: guard_1.pn
+    transitions:
+      guard_1_enter: {duration: 1}
+      guard_1_leave: {duration: 3}
+      guard_1_return: {duration: 1}
+      guard_1_exit: {duration: 3}
+      outside_to_archive: {duration: 15}
+      outside_to_lobby: {duration: 15}
+  guard_2:
+    model: guard_2.pn
+    transitions:
+      guard_2_enter: {duration: 1}
+      guard_2_leave: {duration: 3}
+      guard_2_return: {duration: 1}
+      guard_2_exit: {duration: 3}
+      outside_to_storage: {duration: 15}
+      outside_to_lab: {duration: 15}
+  corridor:
+    model: corridor.pn
+    transitions:
+      guard_1_enter: {duration: 0}
+      guard_1_leave: {duration: 0}
+      guard_1_return: {duration: 0}
+      guard_1_exit: {duration: 0}
+      guard_2_enter: {duration: 0}
+      guard_2_leave: {duration: 0}
+      guard_2_return: {duration: 0}
+      guard_2_exit: {duration: 0}

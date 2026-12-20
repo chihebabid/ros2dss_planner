@@ -1,0 +1,7 @@
+# No plan: a station is for one robot at a time
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: station_a
+    type: ltl
+    goal: "F (used_by_supplier && used_by_shipper)"

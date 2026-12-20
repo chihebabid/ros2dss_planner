@@ -1,0 +1,5 @@
+# Update the marking once a step has been performed by all its robots
+string transition
+---
+bool success
+string message

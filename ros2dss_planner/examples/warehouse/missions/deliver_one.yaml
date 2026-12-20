@@ -1,0 +1,10 @@
+# One parcel delivered and inspected: 27 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: courier
+    type: final
+    goal: "delivered"
+  - robot: carrier
+    type: final
+    goal: "at_base"

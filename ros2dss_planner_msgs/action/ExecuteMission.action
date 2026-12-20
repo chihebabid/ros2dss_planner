@@ -1,0 +1,13 @@
+RobotGoal[] goals
+uint32 laps              # Laps of the loop to perform if the plan has one; 0: until the mission is cancelled
+---
+bool success
+string message
+uint32 replans
+uint32 laps              # Laps completed by all the robots that loop
+---
+Plan plan                # Current plan
+uint32[] completed       # Steps completed (at least once)
+uint32[] running
+uint32 laps
+string event

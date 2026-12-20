@@ -1,0 +1,41 @@
+# Fetches the parcel from the shelf, then hands it over to the courier at one of two exchange points
+Total : 3
+Module : 1
+Places
+    Marquage : 1;
+    at_base, empty
+    Marquage : 0;
+    at_shelf, at_point_a, at_point_b, loaded
+    Marquage : 3;
+    parcels
+End
+Transitions
+    go_shelf, pick, go_point_a, go_point_b, a_to_b, b_to_a, return_from_a, return_from_b, handover_a, handover_b
+End
+Input
+    go_shelf [ at_base ]
+    pick [ at_shelf empty parcels ]
+    go_point_a [ at_shelf ]
+    go_point_b [ at_shelf ]
+    a_to_b [ at_point_a ]
+    b_to_a [ at_point_b ]
+    return_from_a [ at_point_a ]
+    return_from_b [ at_point_b ]
+    handover_a [ at_point_a loaded ]
+    handover_b [ at_point_b loaded ]
+End
+Output
+    go_shelf [ at_shelf ]
+    pick [ at_shelf loaded ]
+    go_point_a [ at_point_a ]
+    go_point_b [ at_point_b ]
+    a_to_b [ at_point_b ]
+    b_to_a [ at_point_a ]
+    return_from_a [ at_base ]
+    return_from_b [ at_base ]
+    handover_a [ at_point_a empty ]
+    handover_b [ at_point_b empty ]
+End
+Sync
+    handover_a, handover_b
+End

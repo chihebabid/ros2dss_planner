@@ -1,0 +1,13 @@
+# As change_rooms, guard 2 being the first in the corridor: 8 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: guard_1
+    type: final
+    goal: "archive"
+  - robot: guard_2
+    type: final
+    goal: "storage"
+  - robot: corridor
+    type: ltl
+    goal: "!used_by_1 U used_by_2"

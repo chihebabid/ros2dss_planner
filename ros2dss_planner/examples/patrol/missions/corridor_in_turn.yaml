@@ -1,0 +1,7 @@
+# Each guard uses the corridor again and again: every 16 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: corridor
+    type: patrol
+    goal: "used_by_1, used_by_2"

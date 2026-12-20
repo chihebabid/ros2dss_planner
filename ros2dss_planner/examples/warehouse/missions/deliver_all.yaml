@@ -1,0 +1,13 @@
+# The 3 parcels, then every robot goes home: 74 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: courier
+    type: final
+    goal: "delivered >= 3"
+  - robot: carrier
+    type: final
+    goal: "at_base"
+  - robot: inspector
+    type: final
+    goal: "at_charger"

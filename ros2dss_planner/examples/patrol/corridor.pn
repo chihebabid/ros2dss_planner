@@ -1,0 +1,37 @@
+# A shared resource is a module without robot: its robot_node simulates its transitions
+Total : 3
+Module : 3
+Places
+    Marquage : 1;
+    free
+    Marquage : 0;
+    used_by_1, used_by_2
+End
+Transitions
+    guard_1_enter, guard_1_leave, guard_1_return, guard_1_exit,
+    guard_2_enter, guard_2_leave, guard_2_return, guard_2_exit
+End
+Input
+    guard_1_enter [ free ]
+    guard_1_leave [ used_by_1 ]
+    guard_1_return [ free ]
+    guard_1_exit [ used_by_1 ]
+    guard_2_enter [ free ]
+    guard_2_leave [ used_by_2 ]
+    guard_2_return [ free ]
+    guard_2_exit [ used_by_2 ]
+End
+Output
+    guard_1_enter [ used_by_1 ]
+    guard_1_leave [ free ]
+    guard_1_return [ used_by_1 ]
+    guard_1_exit [ free ]
+    guard_2_enter [ used_by_2 ]
+    guard_2_leave [ free ]
+    guard_2_return [ used_by_2 ]
+    guard_2_exit [ free ]
+End
+Sync
+    guard_1_enter, guard_1_leave, guard_1_return, guard_1_exit,
+    guard_2_enter, guard_2_leave, guard_2_return, guard_2_exit
+End

@@ -1,0 +1,5 @@
+uint32[] states
+---
+bool success
+string message
+Expansion[] expansions   # One per requested state

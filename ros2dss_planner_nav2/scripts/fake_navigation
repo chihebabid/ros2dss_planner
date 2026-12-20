@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Replaces Nav2 to try the missions: the robot moves in a straight line, through the obstacles.
+
+Parameters: initial_pose [x, y, yaw]; speed (m/s); blocked: a flat list x1, y1, x2, y2... of points that cannot be reached,
+the navigation failing halfway; unreachable: the same, the navigation failing at once as if there were no path.
+"""
+import math
+import time
+
+import rclpy
+from geometry_msgs.msg import TransformStamped
+from nav2_msgs.action import NavigateToPose
+from rclpy.action import ActionServer, CancelResponse
+from rclpy.callback_groups import ReentrantCallbackGroup
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+from rclpy.node import Node
+from tf2_ros import TransformBroadcaster
+
+
+class FakeNavigation(Node):
+
+    def __init__(self):
+        super().__init__('fake_navigation')
+        self.x, self.y, self.yaw = self.declare_parameter('initial_pose', [0.0, 0.0, 0.0]).value
+        self.declare_parameter('speed', 0.5)
+        self.declare_parameter('blocked', rclpy.Parameter.Type.DOUBLE_ARRAY)
+        self.declare_parameter('unreachable', rclpy.Parameter.Type.DOUBLE_ARRAY)
+        self.broadcaster = TransformBroadcaster(self)
+        self.create_timer(0.05, self.publish_pose)
+        self.server = ActionServer(self, NavigateToPose, 'navigate_to_pose', self.execute,
+                                   cancel_callback=lambda _: CancelResponse.ACCEPT,
+                                   callback_group=ReentrantCallbackGroup())
+
+    def publish_pose(self):
+        transform = TransformStamped()
+        transform.header.stamp = self.get_clock().now().to_msg()
+        transform.header.frame_id, transform.child_frame_id = 'map', 'base_link'
+        transform.transform.translation.x, transform.transform.translation.y = self.x, self.y
+        transform.transform.rotation.z, transform.transform.rotation.w = math.sin(self.yaw / 2), math.cos(self.yaw / 2)
+        self.broadcaster.sendTransform(transform)
+
+    def is_in(self, name, x, y):
+        points = self.get_parameter_or(name, None)
+        points = list(points.value) if points and points.value else []
+        return any(math.hypot(x - a, y - b) < 0.1 for a, b in zip(points[::2], points[1::2]))
+
+    def execute(self, handle):
+        goal = handle.request.pose
+        x0, y0 = self.x, self.y
+        x1, y1 = goal.pose.position.x, goal.pose.position.y
+        distance = math.hypot(x1 - x0, y1 - y0)
+        if self.is_in('unreachable', x1, y1):
+            self.get_logger().info('no path')
+            handle.abort()
+            return NavigateToPose.Result()
+        blocked = self.is_in('blocked', x1, y1)
+        speed = self.get_parameter('speed').value
+        start = time.monotonic()
+        while True:
+            done = min(distance, (time.monotonic() - start) * speed)
+            ratio = done / distance if distance else 1.0
+            self.x, self.y = x0 + ratio * (x1 - x0), y0 + ratio * (y1 - y0)
+            feedback = NavigateToPose.Feedback(distance_remaining=distance - done)
+            feedback.current_pose.header.frame_id = goal.header.frame_id
+            feedback.current_pose.pose.position.x = self.x
+            feedback.current_pose.pose.position.y = self.y
+            feedback.current_pose.pose.orientation.z = math.sin(self.yaw / 2)
+            feedback.current_pose.pose.orientation.w = math.cos(self.yaw / 2)
+            handle.publish_feedback(feedback)
+            if handle.is_cancel_requested:
+                outcome, finish = 'cancelled', handle.canceled
+            elif blocked and ratio >= 0.5:
+                outcome, finish = 'blocked', handle.abort
+            elif ratio >= 1:
+                self.yaw = 2 * math.atan2(goal.pose.orientation.z, goal.pose.orientation.w)
+                outcome, finish = 'arrived', handle.succeed
+            else:
+                time.sleep(0.02)
+                continue
+            self.get_logger().info(f'{outcome} at ({self.x:.2f}, {self.y:.2f})')
+            finish()
+            return NavigateToPose.Result()
+
+
+def main():
+    rclpy.init()
+    executor = MultiThreadedExecutor()
+    executor.add_node(FakeNavigation())
+    try:
+        executor.spin()
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+
+
+if __name__ == '__main__':
+    main()

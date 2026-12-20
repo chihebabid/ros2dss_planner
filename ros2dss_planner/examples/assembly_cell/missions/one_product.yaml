@@ -1,0 +1,10 @@
+# 27 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: shipper
+    type: ltl
+    goal: "F unload"
+  - robot: supplier
+    type: final
+    goal: "at_store"

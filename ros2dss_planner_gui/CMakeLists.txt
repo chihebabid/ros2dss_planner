@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.16)
+project(ros2dss_planner_gui)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra -Wpedantic)
+
+find_package(ament_cmake REQUIRED)
+find_package(Qt6 QUIET COMPONENTS Widgets Svg)
+if(NOT Qt6_FOUND)
+  # The planner can be used without its interface: the other packages of the workspace must still build
+  message(WARNING "Qt6 not found: the interface is not built (sudo apt install qt6-base-dev qt6-svg-dev)")
+  ament_package()
+  return()
+endif()
+find_package(action_msgs REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(rcl_interfaces REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(ros2dss_planner REQUIRED)
+find_package(ros2dss_planner_msgs REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_msgs REQUIRED)
+find_package(yaml-cpp REQUIRED)
+
+# Without Qt nor ROS
+add_library(gui_model STATIC src/model.cpp src/net_layout.cpp src/plan_runner.cpp src/tracker.cpp)
+target_include_directories(gui_model PUBLIC src)
+target_link_libraries(gui_model PUBLIC ros2dss_planner::planner_core yaml-cpp::yaml-cpp)
+
+add_library(gui_widgets STATIC src/main_window.cpp src/composer.cpp src/gantt.cpp src/net_view.cpp src/panels.cpp
+        src/ros_backend.cpp src/sandbox_backend.cpp src/backend.h src/main_window.h src/composer.h src/gantt.h src/net_view.h
+        src/panels.h src/ros_backend.h src/sandbox_backend.h)
+set_target_properties(gui_widgets PROPERTIES AUTOMOC ON)
+target_link_libraries(gui_widgets PUBLIC gui_model Qt6::Widgets Qt6::Svg)
+ament_target_dependencies(gui_widgets PUBLIC action_msgs ament_index_cpp rcl_interfaces rclcpp rclcpp_action
+        ros2dss_planner_msgs tf2 tf2_msgs)
+add_executable(planner_gui src/main.cpp)
+target_link_libraries(planner_gui PRIVATE gui_widgets)
+install(TARGETS planner_gui DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_gui_model test/test_gui_model.cpp)
+  target_link_libraries(test_gui_model gui_model)
+  target_compile_definitions(test_gui_model PRIVATE EXAMPLES="${ros2dss_planner_DIR}/../examples")
+  # The whole window, in the sandbox, without screen
+  ament_add_gtest(test_gui_window test/test_gui_window.cpp ENV QT_QPA_PLATFORM=offscreen TIMEOUT 120)
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  target_link_libraries(test_gui_window gui_widgets Qt6::Test)
+  target_compile_definitions(test_gui_window PRIVATE EXAMPLES="${ros2dss_planner_DIR}/../examples")
+endif()
+ament_package()

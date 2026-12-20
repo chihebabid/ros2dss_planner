@@ -1,0 +1,10 @@
+# The other robots are needed too, to bring a parcel: 32 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: inspector
+    type: ltl
+    goal: "F inspect"
+  - robot: inspector
+    type: final
+    goal: "at_charger"

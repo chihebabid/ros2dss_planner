@@ -1,0 +1,10 @@
+# Local plan firing syncs in this order, then repeating loop_syncs forever from loop_state. If loop_syncs is empty, the
+# robot then fulfils its goal alone (by stopping if it is possible)
+string[] syncs
+string[] loop_syncs
+uint32 loop_state
+---
+bool success
+string message
+LocalStep[] steps
+LocalStep[] loop         # Empty: the robot stops

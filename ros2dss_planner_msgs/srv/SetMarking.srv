@@ -1,0 +1,6 @@
+# Correct the marking of a robot (the places not listed are unchanged)
+string[] places
+uint32[] tokens
+---
+bool success
+string message

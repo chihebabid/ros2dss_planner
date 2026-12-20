@@ -1,0 +1,8 @@
+RobotGoal[] goals
+---
+bool success
+string message
+Plan plan
+bool optimal             # The period is proven minimal, or the makespan if the plan has no loop
+uint64 explored_states
+float64 planning_time

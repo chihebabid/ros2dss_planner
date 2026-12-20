@@ -1,0 +1,31 @@
+# Watches two rooms on both sides of a corridor that only one guard can use at a time. The long way outside avoids it
+Total : 3
+Module : 1
+Places
+    Marquage : 1;
+    lobby
+    Marquage : 0;
+    archive, going, coming
+End
+Transitions
+    guard_1_enter, guard_1_leave, guard_1_return, guard_1_exit, outside_to_archive, outside_to_lobby
+End
+Input
+    guard_1_enter [ lobby ]
+    guard_1_leave [ going ]
+    guard_1_return [ archive ]
+    guard_1_exit [ coming ]
+    outside_to_archive [ lobby ]
+    outside_to_lobby [ archive ]
+End
+Output
+    guard_1_enter [ going ]
+    guard_1_leave [ archive ]
+    guard_1_return [ coming ]
+    guard_1_exit [ lobby ]
+    outside_to_archive [ archive ]
+    outside_to_lobby [ lobby ]
+End
+Sync
+    guard_1_enter, guard_1_leave, guard_1_return, guard_1_exit
+End

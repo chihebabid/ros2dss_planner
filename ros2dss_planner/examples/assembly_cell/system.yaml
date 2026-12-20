@@ -1,0 +1,41 @@
+# Assembly cell: the supplier gives parts to the arm, the shipper takes the products. The arm has a station on each side, for one
+# mobile robot at a time: if a robot cannot reach one, the mission is replanned with the other (see system_performer.yaml).
+# See system.yaml of the warehouse for the format. Missions:
+#   one product:            mission --ltl "shipper: F unload" "supplier: at_store" --execute
+#   production, 3 products: mission --patrol "shipper: unload" --execute --laps 3
+# The supplier prefers station B, which is closer. The period of the production is the time it needs to bring a part: 3 + 5 + 2 + 5 = 15 s
+robots:
+  supplier:
+    model: supplier.pn
+    transitions:
+      load: {duration: 3}
+      supplier_enter_a: {duration: 6}
+      supplier_enter_b: {duration: 5}
+      give_a: {duration: 2}
+      give_b: {duration: 2}
+      supplier_leave_a: {duration: 6}
+      supplier_leave_b: {duration: 5}
+  arm:
+    model: arm.pn
+    transitions:
+      give_a: {duration: 2}
+      give_b: {duration: 2}
+      assemble: {duration: 8}
+      take_a: {duration: 2}
+      take_b: {duration: 2}
+  shipper:
+    model: shipper.pn
+    transitions:
+      shipper_enter_a: {duration: 4}
+      shipper_enter_b: {duration: 4}
+      take_a: {duration: 2}
+      take_b: {duration: 2}
+      shipper_leave_a: {duration: 4}
+      shipper_leave_b: {duration: 4}
+      unload: {duration: 3}
+  station_a:
+    model: station_a.pn
+    transitions: {supplier_enter_a: {duration: 0}, supplier_leave_a: {duration: 0}, shipper_enter_a: {duration: 0}, shipper_leave_a: {duration: 0}}
+  station_b:
+    model: station_b.pn
+    transitions: {supplier_enter_b: {duration: 0}, supplier_leave_b: {duration: 0}, shipper_enter_b: {duration: 0}, shipper_leave_b: {duration: 0}}

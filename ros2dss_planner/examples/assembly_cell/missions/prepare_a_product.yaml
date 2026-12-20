@@ -1,0 +1,10 @@
+# A product waits in the arm: 18 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: arm
+    type: final
+    goal: "has_product"
+  - robot: supplier
+    type: final
+    goal: "at_store"

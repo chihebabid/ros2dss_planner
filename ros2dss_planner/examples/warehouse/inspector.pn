@@ -1,0 +1,25 @@
+# Inspects the parcels unloaded at the dock
+Total : 3
+Module : 3
+Places
+    Marquage : 1;
+    at_charger
+    Marquage : 0;
+    at_dock
+End
+Transitions
+    go_dock, go_charger, inspect
+End
+Input
+    go_dock [ at_charger ]
+    go_charger [ at_dock ]
+    inspect [ at_dock ]
+End
+Output
+    go_dock [ at_dock ]
+    go_charger [ at_charger ]
+    inspect [ at_dock ]
+End
+Sync
+    inspect
+End

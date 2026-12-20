@@ -1,0 +1,29 @@
+# Robot arm between two stations: turns a part into a product, which must be taken before the next part
+Total : 5
+Module : 2
+Places
+    Marquage : 1;
+    idle
+    Marquage : 0;
+    has_part, has_product
+End
+Transitions
+    give_a, give_b, assemble, take_a, take_b
+End
+Input
+    give_a [ idle ]
+    give_b [ idle ]
+    assemble [ has_part ]
+    take_a [ has_product ]
+    take_b [ has_product ]
+End
+Output
+    give_a [ has_part ]
+    give_b [ has_part ]
+    assemble [ has_product ]
+    take_a [ idle ]
+    take_b [ idle ]
+End
+Sync
+    give_a, give_b, take_a, take_b
+End

@@ -1,0 +1,11 @@
+# Start a search from the current marking of the robot (forgets the previous one)
+RobotGoal goal
+string[] forbidden       # Transitions that must not be used
+bool resume              # Same goal as the previous search: what the robot has done since counts
+---
+bool success
+string message
+uint32 initial_state
+string unfinished        # Transition attempted but not completed: the robot may not be where its marking tells
+string[] sync_transitions
+float64[] sync_durations # Of these transitions, for this robot

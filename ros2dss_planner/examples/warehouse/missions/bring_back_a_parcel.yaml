@@ -1,0 +1,7 @@
+# The carrier brings a parcel to its base: 18 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: carrier
+    type: final
+    goal: "at_base && loaded"

@@ -1,0 +1,10 @@
+# Both guards go to their other room: 8 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: guard_1
+    type: final
+    goal: "archive"
+  - robot: guard_2
+    type: final
+    goal: "storage"

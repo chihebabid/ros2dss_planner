@@ -1,0 +1,13 @@
+# The carrier cannot go to point A: 29 s, through point B
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: courier
+    type: final
+    goal: "delivered"
+  - robot: carrier
+    type: final
+    goal: "at_base"
+  - robot: carrier
+    type: ltl
+    goal: "G !go_point_a"

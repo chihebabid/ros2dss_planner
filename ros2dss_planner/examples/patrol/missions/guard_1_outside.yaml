@@ -1,0 +1,10 @@
+# The corridor is closed to guard 1: every 30 s, outside
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: guard_1
+    type: patrol
+    goal: "lobby, archive"
+  - robot: guard_1
+    type: ltl
+    goal: "G !guard_1_enter && G !guard_1_return"

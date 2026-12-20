@@ -1,0 +1,11 @@
+uint8 PERFORM=0
+uint8 RETRY=1            # Perform it again: the previous attempt was interrupted, or not followed by the other robots
+uint8 RECOVER=2          # Bring the robot back to where it was before this transition, which has not been completed
+string robot
+string transition
+uint8 mode
+---
+bool success
+string message
+---
+float32 progress         # From 0 to 1

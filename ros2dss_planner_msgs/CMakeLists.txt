@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.8)
+project(ros2dss_planner_msgs)
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+file(GLOB interfaces RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS msg/*.msg srv/*.srv action/*.action)
+rosidl_generate_interfaces(${PROJECT_NAME} ${interfaces})
+ament_export_dependencies(rosidl_default_runtime)
+ament_package()

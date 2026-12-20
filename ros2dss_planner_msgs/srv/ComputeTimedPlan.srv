@@ -1,0 +1,8 @@
+# Local plan making these choices, then repeating loop, or fulfilling the goal of the robot alone if loop is empty
+TimedChoice[] choices
+TimedChoice[] loop
+---
+bool success
+string message
+LocalStep[] steps
+LocalStep[] loop_steps

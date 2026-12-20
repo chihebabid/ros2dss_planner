@@ -1,0 +1,33 @@
+# Mobile robot taking the products from the arm to the depot, at one of its two stations
+Total : 5
+Module : 3
+Places
+    Marquage : 1;
+    at_depot, empty
+    Marquage : 0;
+    at_a, at_b, loaded
+End
+Transitions
+    shipper_enter_a, shipper_enter_b, take_a, take_b, shipper_leave_a, shipper_leave_b, unload
+End
+Input
+    shipper_enter_a [ at_depot ]
+    shipper_enter_b [ at_depot ]
+    take_a [ at_a empty ]
+    take_b [ at_b empty ]
+    shipper_leave_a [ at_a ]
+    shipper_leave_b [ at_b ]
+    unload [ at_depot loaded ]
+End
+Output
+    shipper_enter_a [ at_a ]
+    shipper_enter_b [ at_b ]
+    take_a [ at_a loaded ]
+    take_b [ at_b loaded ]
+    shipper_leave_a [ at_depot ]
+    shipper_leave_b [ at_depot ]
+    unload [ at_depot empty ]
+End
+Sync
+    shipper_enter_a, shipper_enter_b, take_a, take_b, shipper_leave_a, shipper_leave_b
+End

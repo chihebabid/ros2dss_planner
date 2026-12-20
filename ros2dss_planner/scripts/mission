@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Plans a mission, and executes it with --execute.
+
+ros2 run ros2dss_planner mission "carrier: at_base" "courier: delivered" [--execute]
+ros2 run ros2dss_planner mission --patrol "carrier: at_shelf, at_base" --ltl "courier: G !at_point_b" --execute
+"""
+import argparse
+import sys
+
+import rclpy
+from rclpy.action import ActionClient
+from rclpy.utilities import remove_ros_args
+from action_msgs.msg import GoalStatus
+from ros2dss_planner_msgs.action import ExecuteMission
+from ros2dss_planner_msgs.msg import RobotGoal
+from ros2dss_planner_msgs.srv import GetPlan
+
+
+def split_goal(text):
+    robot, colon, condition = text.partition(':')
+    if not colon:
+        raise argparse.ArgumentTypeError(f"'{text}': \"robot: condition\" expected")
+    return robot.strip(), condition.strip()
+
+
+def parse_goal(text):
+    robot, condition = split_goal(text)
+    return RobotGoal(robot=robot, condition=condition)
+
+
+def parse_ltl(text):
+    robot, formula = split_goal(text)
+    return RobotGoal(robot=robot, type=RobotGoal.LTL, condition=formula)
+
+
+def parse_patrol(text):
+    robot, places = split_goal(text)
+    conditions = [c.strip() for c in places.split(',') if c.strip()]
+    if not conditions:
+        raise argparse.ArgumentTypeError(f"'{text}': no place to patrol")
+    return RobotGoal(robot=robot, type=RobotGoal.LTL, keep_moving=True,
+                     condition=' && '.join(f'G F ({c})' for c in conditions))
+
+
+def show_plan(node, goals, timeout):
+    client = node.create_client(GetPlan, 'get_plan')
+    if not client.wait_for_service(timeout_sec=timeout):
+        sys.exit('The coordinator is not available')
+    future = client.call_async(GetPlan.Request(goals=goals))
+    rclpy.spin_until_future_complete(node, future)
+    response = future.result()
+    if not response.success:
+        print(f'No plan: {response.message}')
+        return False
+    loop = False
+    for step in response.plan.steps:
+        if step.loop and not loop:
+            loop = True
+            print('Then, repeated forever:')
+        after = f"  after {', '.join(map(str, step.predecessors))}" if step.predecessors else ''
+        print(f"{step.id:4} {step.start:7.1f} s  {step.transition} [{', '.join(step.robots)}]{after}")
+    duration = f'First lap: {response.plan.makespan:.1f} s; period: {response.plan.period:.1f} s' if loop \
+        else f'Makespan: {response.plan.makespan:.1f} s'
+    print(f'{duration}; {response.explored_states} global states explored '
+          f'in {1000 * response.planning_time:.0f} ms')
+    if response.optimal:
+        print(f"The {'period' if loop else 'makespan'} is proven minimal")
+    return True
+
+
+def execute(node, goals, timeout, laps):
+    client = ActionClient(node, ExecuteMission, 'execute_mission')
+    if not client.wait_for_server(timeout_sec=timeout):
+        sys.exit('The coordinator is not available')
+    for _ in range(3):
+        future = client.send_goal_async(ExecuteMission.Goal(goals=goals, laps=laps),
+                                        feedback_callback=lambda msg: print(msg.feedback.event, flush=True))
+        # The answer may be lost just after the connection; the mission is then not started
+        rclpy.spin_until_future_complete(node, future, timeout_sec=5.0)
+        if future.done():
+            break
+    else:
+        sys.exit('The coordinator does not answer')
+    handle = future.result()
+    if not handle.accepted:
+        print('Mission refused: another one is being planned or executed')
+        return False
+    result_future = handle.get_result_async()
+    try:
+        while not result_future.done(): # Ctrl-C is only seen between two waits: they must be short
+            rclpy.spin_until_future_complete(node, result_future, timeout_sec=0.1)
+    except KeyboardInterrupt:
+        print('Cancelling the mission', flush=True)
+        handle.cancel_goal_async()
+        rclpy.spin_until_future_complete(node, result_future)
+    result = result_future.result()
+    succeeded = result.status == GoalStatus.STATUS_SUCCEEDED
+    cancelled = result.status == GoalStatus.STATUS_CANCELED
+    print('Mission completed' if succeeded else 'Mission cancelled' if cancelled else f'Mission failed: {result.result.message}',
+          f'({result.result.replans} replanning, {result.result.laps} laps)')
+    return succeeded
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Plan or execute a multi-robot mission')
+    parser.add_argument('goals', nargs='*', type=parse_goal, metavar='"robot: condition"',
+                        help='condition to reach; the robot then stops')
+    parser.add_argument('--patrol', action='append', default=[], type=parse_patrol, metavar='"robot: place, place..."',
+                        help='conditions to fulfil again and again, without stopping')
+    parser.add_argument('--ltl', action='append', default=[], type=parse_ltl, metavar='"robot: formula"',
+                        help='LTL formula (without X) on the places and transitions of the robot')
+    parser.add_argument('--laps', type=int, default=0, help='laps to execute if the plan loops (default: until Ctrl-C)')
+    parser.add_argument('--execute', action='store_true', help='execute the mission')
+    parser.add_argument('--timeout', type=float, default=10.0, help='time to wait for the coordinator (s)')
+    args = parser.parse_args(remove_ros_args(sys.argv)[1:])
+    goals = args.goals + args.patrol + args.ltl
+    if not goals:
+        parser.error('no goal')
+    if args.laps < 0:
+        parser.error('--laps: positive number expected')
+    # Ctrl-C must cancel the mission, not only stop this client
+    rclpy.init(signal_handler_options=rclpy.signals.SignalHandlerOptions.NO)
+    node = rclpy.create_node('mission_client')
+    try:
+        ok = execute(node, goals, args.timeout, args.laps) if args.execute else show_plan(node, goals, args.timeout)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()

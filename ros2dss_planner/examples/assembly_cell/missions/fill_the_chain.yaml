@@ -1,0 +1,13 @@
+# A product in the shipper, one in the arm, a part in the supplier: 33 s
+# Mission of ros2dss_planner_gui. type: final (condition), patrol (conditions separated by commas) or ltl (formula)
+laps: 0
+goals:
+  - robot: arm
+    type: final
+    goal: "has_product"
+  - robot: supplier
+    type: final
+    goal: "at_store && loaded"
+  - robot: shipper
+    type: final
+    goal: "at_depot && loaded"

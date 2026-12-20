@@ -1,0 +1,39 @@
+# As system.yaml, but the handover at point A is performed by example_performer for the carrier
+# One entry per robot: its name (namespace of its node), its model and its transitions.
+#   duration: expected duration (s), 1 by default
+#   action: action server performing the transition (relative to the namespace of the robot); simulated if absent
+robots:
+  carrier:
+    model: carrier.pn
+    transitions:
+      go_shelf: {duration: 6}
+      pick: {duration: 3}
+      go_point_a: {duration: 4}
+      go_point_b: {duration: 9}
+      a_to_b: {duration: 5}
+      b_to_a: {duration: 5}
+      return_from_a: {duration: 5}
+      return_from_b: {duration: 8}
+      handover_a: {duration: 2, action: perform_example}
+      handover_b: {duration: 2}
+  courier:
+    model: courier.pn
+    transitions:
+      go_point_a: {duration: 7}
+      go_point_b: {duration: 4}
+      a_to_b: {duration: 5}
+      b_to_a: {duration: 5}
+      dock_from_a: {duration: 7}
+      dock_from_b: {duration: 4}
+      unload: {duration: 2}
+      handover_a: {duration: 2}
+      handover_b: {duration: 2}
+      inspect: {duration: 3}
+  inspector:
+    model: inspector.pn
+    transitions:
+      go_dock: {duration: 5}
+      go_charger: {duration: 5}
+      inspect: {duration: 3}
+coordinator:
+  max_replans: 3

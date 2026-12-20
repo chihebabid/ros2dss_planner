@@ -1,0 +1,6 @@
+# An entry is the exact marking of the robot after a synchronisation; 0 is the beginning of the search
+uint32[] entries
+---
+bool success
+string message
+TimedExpansion[] expansions   # One per requested entry
